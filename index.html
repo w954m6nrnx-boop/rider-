@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rider Smart PRO</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0b0b0b;
+    color: white;
+}
+
+.header {
+    padding: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.card {
+    background: #1c1c1e;
+    margin: 12px;
+    padding: 18px;
+    border-radius: 16px;
+}
+
+.big {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.small {
+    color: #aaa;
+    margin-top: 5px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 15px;
+}
+
+button {
+    flex: 1;
+    margin: 5px;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.start { background: #30d158; color: black; }
+.order { background: #0a84ff; color: white; }
+.cancel { background: #bf5af2; color: white; }
+.stop { background: #ff453a; color: white; }
+
+.footer {
+    position: fixed;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    color: #666;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🛵 Rider Smart</div>
+
+<div class="card">
+    <div class="small">Temps sans course</div>
+    <div class="big" id="timer">0 min</div>
+</div>
+
+<div class="card">
+    <div class="small">Zone recommandée</div>
+    <div class="big" id="zone">---</div>
+</div>
+
+<div class="card">
+    <div class="small">Conseil</div>
+    <div class="big" id="advice">---</div>
+</div>
+
+<div class="card">
+    <div class="small">Gains estimés</div>
+    <div class="big" id="money">0 €</div>
+</div>
+
+<div class="card">
+    <div class="small">Annulations</div>
+    <div class="big" id="cancels">0</div>
+</div>
+
+<div class="card buttons">
+    <button class="start" onclick="start()">Start</button>
+    <button class="order" onclick="order()">+ Course</button>
+</div>
+
+<div class="card buttons">
+    <button class="cancel" onclick="cancel()">Annulée</button>
+    <button class="stop" onclick="noOrder()">Rien</button>
+</div>
+
+<div class="footer">Optimisé Marseille centre-sud</div>
+
+<script>
+let minutes = 0;
+let money = 0;
+let cancels = 0;
+let interval;
+
+function getZone() {
+    let h = new Date().getHours();
+    if (h >= 21 && h < 24) return "Castellane / Cours Ju";
+    if (h >= 0 && h < 2) return "Cours Julien";
+    if (h >= 2 && h < 4) return "Cours Ju (faible)";
+    return "Repos";
+}
+
+function getAdvice() {
+    if (cancels >= 3) return "Change zone ❗";
+
+    if (minutes < 5) return "Reste";
+    if (minutes < 10) return "Surveille";
+    if (minutes < 15) return "Bouge";
+    return "Stop";
+}
+
+function start() {
+    minutes = 0;
+    clearInterval(interval);
+
+    interval = setInterval(() => {
+        minutes++;
+        update();
+    }, 60000);
+
+    update();
+}
+
+function order() {
+    minutes = 0;
+    money += Math.floor(Math.random() * 8) + 5;
+    update();
+}
+
+function cancel() {
+    cancels++;
+    minutes += 2;
+    update();
+}
+
+function noOrder() {
+    document.getElementById("advice").innerText = "Bouge maintenant";
+}
+
+function update() {
+    document.getElementById("timer").innerText = minutes + " min";
+    document.getElementById("zone").innerText = getZone();
+    document.getElementById("advice").innerText = getAdvice();
+    document.getElementById("money").innerText = money + " €";
+    document.getElementById("cancels").innerText = cancels;
+}
+</script>
+
+</body>
+</html>
